@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atualizar o cardápio | Restaurante Colleto</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--ink:#1C1A17;--cream:#FBF6EE;--paper:#FFFDF8;--line:#E6DACA;--gold:#D9A441;--red:#A32B22;--muted:#6D6156}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(100% - 2rem,760px);margin-inline:auto;padding:2rem 0 4rem}
+h1{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.1;margin:.2rem 0 .6rem}
+h2{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:1.2rem;margin:2rem 0 .5rem}
+p{margin:0 0 1rem}
+a{color:var(--red)}
+.passo{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem;margin-bottom:.9rem;display:grid;grid-template-columns:auto 1fr;gap:.9rem;align-items:start}
+.num{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.95rem}
+.passo h3{margin:0 0 .25rem;font-size:1.02rem}
+.passo p{margin:0;color:var(--muted);font-size:.95rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.05rem;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:.95rem;margin:.6rem .4rem 0 0;border:1.5px solid transparent}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.preview{background:#141210;color:#F6F1E6;border-radius:14px;padding:1.2rem}
+.preview h3{color:var(--gold);font-size:.9rem;letter-spacing:.1em;text-transform:uppercase;margin:1rem 0 .4rem}
+.preview ul{list-style:none;margin:0;padding:0;font-size:.95rem}
+.preview li{display:flex;gap:.5rem;align-items:baseline;padding:.2rem 0}
+.preview .dots{flex:1;border-bottom:2px dotted rgba(246,241,230,.22);transform:translateY(-.25em);min-width:1rem}
+.preview small{color:#C9BFAF}
+.preview .dia{color:var(--gold);font-weight:600;margin:0 0 .4rem}
+code{background:#EFE6D8;padding:.1rem .35rem;border-radius:5px;font-size:.9em}
+.aviso{background:#F7E9DE;border:1px solid #EBD3BF;color:#7A2F22;border-radius:12px;padding:.9rem 1rem;font-size:.92rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p><a href="./">← voltar para o site</a></p>
+  <h1>Atualizar o cardápio</h1>
+  <p>O cardápio do site vem de uma planilha do Google. Você muda lá, salva, e o site já mostra o cardápio novo — sem mexer em código e sem publicar nada.</p>
+
+  <div class="passo">
+    <div class="num">1</div>
+    <div>
+      <h3>Abra a planilha do cardápio</h3>
+      <p>É a planilha do Colleto no Google Sheets. Se você ainda não tem o link, peça para a equipe — ela te manda a planilha já pronta.</p>
+    </div>
+  </div>
+
+  <div class="passo">
+    <div class="num">2</div>
+    <div>
+      <h3>Edite o prato do dia</h3>
+      <p>Cada linha é um item: <code>seção</code>, <code>item</code>, <code>observação</code> e <code>preço</code>. Deixe o preço como <code>consulte</code> quando ele mudar conforme o dia. Para aparecer no topo como destaque, escreva <code>sim</code> na coluna <code>destaque</code>.</p>
+    </div>
+  </div>
+
+  <div class="passo">
+    <div class="num">3</div>
+    <div>
+      <h3>Salve e confira no site</h3>
+      <p>A planilha salva sozinha. Abra o site no celular e atualize a página: o cardápio aparece já com a mudança.</p>
+      <a class="btn" href="./">Abrir o site</a>
+      <a class="btn ghost" href="./cardapio.json" target="_blank" rel="noopener">Ver o arquivo de cardápio</a>
+    </div>
+  </div>
+
+  <h2>Como está o cardápio agora</h2>
+  <div class="preview" id="preview">Carregando…</div>
+
+  <h2>Se a planilha não estiver ligada</h2>
+  <div class="aviso">
+    Enquanto a planilha não estiver conectada, o site usa o arquivo <code>cardapio.json</code> que está no repositório. Nesse caso, a atualização é feita nesse arquivo — peça para a equipe que ela edita e publica em minutos.
+  </div>
+</div>
+
+<script>
+fetch("cardapio.json", {cache:"no-store"})
+  .then(r => r.json())
+  .then(c => {
+    let html = "";
+    if(c.dia) html += `<p class="dia">Cardápio de ${c.dia}</p>`;
+    if(c.destaques && c.destaques.length){
+      html += "<h3>Destaques do dia</h3><ul>";
+      c.destaques.forEach(d => { html += `<li>${d.nome}<span class="dots"></span><small>${d.obs||""}</small></li>`; });
+      html += "</ul>";
+    }
+    (c.secoes||[]).forEach(s => {
+      html += `<h3>${s.titulo}</h3><ul>`;
+      (s.itens||[]).forEach(i => { html += `<li>${i.nome}<span class="dots"></span><small>${i.preco||"consulte"}</small></li>`; });
+      html += "</ul>";
+    });
+    if(c.corre_que_acaba) html += `<h3>Corre que acaba</h3><ul><li>${c.corre_que_acaba}</li></ul>`;
+    document.getElementById("preview").innerHTML = html || "Cardápio vazio.";
+  })
+  .catch(() => { document.getElementById("preview").textContent = "Não consegui carregar o cardápio agora."; });
+</script>
+</body>
+</html>

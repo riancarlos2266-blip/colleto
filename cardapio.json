@@ -1,0 +1,66 @@
+{
+  "dia": "Segunda-feira",
+  "atualizado_em": "2026-12-14",
+  "aviso": "O cardápio muda todo dia. Valores sob consulta, porque mudam conforme o dia.",
+  "corre_que_acaba": "Últimas marmitas: galinhada e costela na cebola",
+  "promocao": "Marmitas a partir de R$ 15,00 · Self-service R$ 29,99",
+  "destaques": [
+    { "nome": "Costela na cebola", "obs": "a mais pedida" },
+    { "nome": "Galinhada", "obs": "destaque do dia" },
+    { "nome": "Toscana assada", "obs": "destaque do dia" },
+    { "nome": "Ovo frito", "obs": "destaque do dia" }
+  ],
+  "secoes": [
+    {
+      "titulo": "Self-service",
+      "itens": [
+        { "nome": "Arroz e feijão", "preco": "consulte" },
+        { "nome": "Macarrão alho e óleo ou ao molho", "preco": "consulte" },
+        { "nome": "Creme de milho", "preco": "consulte" },
+        { "nome": "Mandioquinha com cenoura", "preco": "consulte" },
+        { "nome": "Brócolis ao molho branco", "preco": "consulte" },
+        { "nome": "Farofa de soja e salada", "preco": "consulte" }
+      ]
+    },
+    {
+      "titulo": "Prato feito",
+      "itens": [
+        { "nome": "Prato do dia com arroz, feijão e carne", "preco": "consulte" },
+        { "nome": "Costela na cebola com acompanhamentos", "preco": "consulte" },
+        { "nome": "Galinhada com arroz e salada", "preco": "consulte" }
+      ]
+    },
+    {
+      "titulo": "Marmitex",
+      "itens": [
+        { "nome": "Marmita do dia", "preco": "consulte" },
+        { "nome": "Marmita com costela na cebola", "preco": "consulte" },
+        { "nome": "Marmita com galinhada", "preco": "consulte" }
+      ]
+    },
+    {
+      "titulo": "Por quilo",
+      "itens": [
+        { "nome": "Comida por quilo no balcão", "preco": "consulte" },
+        { "nome": "Saladas e acompanhamentos do dia", "preco": "consulte" }
+      ]
+    }
+  ],
+  "pratinho": [
+    {
+      "img": "images/prato1.jpg",
+      "nome": "Costela na cebola",
+      "frase": "A mais pedida da casa"
+    },
+    {
+      "img": "images/prato2.jpg",
+      "nome": "Galinhada",
+      "frase": "Do campo a mesa, no capricho"
+    },
+    {
+      "img": "images/prato3.jpg",
+      "nome": "Macarrão ao molho",
+      "frase": "Tempero de casa todos os dias"
+    }
+  ]
+}
