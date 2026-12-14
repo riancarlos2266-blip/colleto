@@ -86,7 +86,14 @@ img{display:block;max-width:100%}
 .painel-topo{display:flex;align-items:center;gap:.8rem;padding:.7rem 1rem;border-bottom:1px solid rgba(246,241,230,.14);flex-wrap:wrap}
 .painel-topo h2{font-size:1.05rem;color:#fff;margin:0}
 .painel-topo p{margin:0;font-size:.78rem;color:var(--board-muted);flex:1;min-width:12rem}
-.painel iframe{width:100%;height:100%;border:0;background:#fff}
+.painel-corpo{overflow:auto;padding:1rem 1rem 1.4rem;background:var(--board)}
+.painel-corpo .grupo{margin-bottom:1.2rem}
+.painel-corpo h3{color:var(--gold);font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .5rem}
+.painel-corpo ul{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.painel-corpo li{display:flex;align-items:baseline;gap:.5rem;font-size:.98rem;color:var(--board-ink)}
+.painel-corpo li .dots{flex:1;border-bottom:2px dotted rgba(246,241,230,.2);transform:translateY(-.25em);min-width:1rem}
+.painel-corpo li small{color:var(--board-muted);font-size:.78rem}
+.painel-corpo .vazio{color:var(--board-muted);font-size:.9rem}
 .painel-rodape{display:flex;gap:.6rem;padding:.7rem 1rem;border-top:1px solid rgba(246,241,230,.14);flex-wrap:wrap;align-items:center}
 .painel-rodape .btn{padding:.7rem 1rem;font-size:.9rem}
 .painel-rodape .ok{color:#9BE3B0;font-size:.85rem;margin-left:auto;opacity:0;transition:opacity .3s}
@@ -576,7 +583,10 @@ async function carregarCardapio(){
   return CARDAPIO_PADRAO;
 }
 
+let cardapioAtual = null;
+
 function renderCardapio(c){
+  cardapioAtual = c;
   if(c.aviso){
     const a = el("cardapio-aviso");
     if(a) a.textContent = c.aviso;
@@ -688,12 +698,30 @@ function configurarAcesso(){
     }
     modal.classList.remove("aberto");
     painel.classList.add("aberto");
-    const f = el("planilha-iframe");
-    if(!f.src) f.src = PLANILHA_URL + "/edit?embedded=true&rm=minimal";
     el("abrir-planilha").href = PLANILHA_URL + "/edit";
+    desenharPainel();
   });
 
   el("fechar-painel").addEventListener("click", () => painel.classList.remove("aberto"));
+
+  function desenharPainel(){
+    const alvo = el("painel-lista");
+    if(!alvo) return;
+    const c = cardapioAtual || CARDAPIO_PADRAO;
+    let html = "";
+    const bloco = (titulo, itens, vazio) => {
+      html += '<div class="grupo"><h3>' + esc(titulo) + "</h3>";
+      if(!itens.length){ html += '<p class="vazio">' + esc(vazio) + "</p></div>"; return; }
+      html += "<ul>";
+      itens.forEach(i => {
+        html += "<li>" + esc(i.nome) + '<span class="dots"></span><small>' + esc(i.preco || i.obs || "consulte") + "</small></li>";
+      });
+      html += "</ul></div>";
+    };
+    bloco("Pratos de destaque", (c.destaques || []).map(d => ({nome:d.nome, preco:d.obs})), "Nenhum destaque marcado.");
+    (c.secoes || []).forEach(sec => bloco(sec.titulo, sec.itens || [], "Nada aqui hoje."));
+    alvo.innerHTML = html;
+  }
 
   el("atualizar-site").addEventListener("click", async () => {
     const ok = el("ok-atualizado");
@@ -748,12 +776,12 @@ document.addEventListener("DOMContentLoaded", () => {
 <div class="painel" id="painel-cardapio" role="dialog" aria-modal="true" aria-label="Editar o cardápio">
   <div class="painel-topo">
     <h2>Cardápio do dia</h2>
-    <p>Altere as linhas na planilha abaixo e depois toque em “Atualizar o cardápio do site” — a mudança aparece para todo mundo que abrir o site. Se a planilha aparecer só para leitura, use o botão “Abrir no Google Planilhas”.</p>
+    <p>É assim que o cardápio está agora. Para mudar, toque em “Escrever o novo cardápio”, altere os pratos, e depois em “Atualizar o cardápio do site”.</p>
   </div>
-  <iframe id="planilha-iframe" title="Planilha do cardápio" loading="lazy"></iframe>
+  <div class="painel-corpo" id="painel-lista"></div>
   <div class="painel-rodape">
-    <button class="btn btn-gold" type="button" id="atualizar-site">Atualizar o cardápio do site</button>
-    <a class="btn btn-fechar" id="abrir-planilha" href="#" target="_blank" rel="noopener">Abrir no Google Planilhas</a>
+    <a class="btn btn-gold" id="abrir-planilha" href="#" target="_blank" rel="noopener">Escrever o novo cardápio</a>
+    <button class="btn btn-fechar" type="button" id="atualizar-site">Atualizar o cardápio do site</button>
     <button class="btn btn-fechar" type="button" id="fechar-painel">Fechar</button>
     <span class="ok" id="ok-atualizado">Cardápio atualizado.</span>
   </div>
