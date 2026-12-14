@@ -64,6 +64,34 @@ img{display:block;max-width:100%}
 .btn-ghost:hover{border-color:var(--ink)}
 .top .btn{padding:.6rem .95rem;font-size:.9rem}
 .top .btn span{display:none}
+.acesso{display:inline-flex;align-items:center;gap:.4rem;margin-left:auto;padding:.4rem .6rem;border-radius:999px;color:var(--board-muted);text-decoration:none;font-size:.8rem;border:1px solid rgba(246,241,230,.2)}
+.acesso:hover{color:var(--gold);border-color:rgba(217,164,65,.55)}
+.acesso svg{width:16px;height:16px;flex:none}
+.acesso span{display:none}
+@media (min-width:900px){.acesso span{display:inline}}
+
+/* Janela de acesso e editor */
+.modal{position:fixed;inset:0;z-index:70;background:rgba(10,9,8,.82);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:1rem}
+.modal.aberto{display:flex}
+.modal-caixa{background:var(--paper);color:var(--ink);border-radius:16px;max-width:420px;width:100%;padding:1.4rem;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.modal-caixa h2{font-size:1.25rem;margin-bottom:.4rem}
+.modal-caixa p{font-size:.9rem;color:var(--muted)}
+.modal-caixa input{width:100%;padding:.8rem 1rem;border:1.5px solid var(--line);border-radius:10px;font-size:1rem;margin:.4rem 0 .8rem;background:#fff}
+.modal-caixa .erro{color:var(--red);font-size:.85rem;margin:0 0 .6rem;display:none}
+.modal-caixa .linha{display:flex;gap:.6rem;flex-wrap:wrap}
+.modal-caixa .btn{flex:1;justify-content:center}
+
+.painel{position:fixed;inset:0;z-index:65;background:#141210;color:var(--board-ink);display:none;grid-template-rows:auto 1fr auto}
+.painel.aberto{display:grid}
+.painel-topo{display:flex;align-items:center;gap:.8rem;padding:.7rem 1rem;border-bottom:1px solid rgba(246,241,230,.14);flex-wrap:wrap}
+.painel-topo h2{font-size:1.05rem;color:#fff;margin:0}
+.painel-topo p{margin:0;font-size:.78rem;color:var(--board-muted);flex:1;min-width:12rem}
+.painel iframe{width:100%;height:100%;border:0;background:#fff}
+.painel-rodape{display:flex;gap:.6rem;padding:.7rem 1rem;border-top:1px solid rgba(246,241,230,.14);flex-wrap:wrap;align-items:center}
+.painel-rodape .btn{padding:.7rem 1rem;font-size:.9rem}
+.painel-rodape .ok{color:#9BE3B0;font-size:.85rem;margin-left:auto;opacity:0;transition:opacity .3s}
+.painel-rodape .ok.mostra{opacity:1}
+.btn-fechar{background:transparent;border-color:rgba(246,241,230,.3);color:var(--board-ink)}
 
 /* Aviso anti-golpe */
 .aviso{background:#F7E9DE;border-bottom:1px solid #EBD3BF;color:#7A2F22}
@@ -213,6 +241,10 @@ footer .rodape-util a:hover{color:#F6F1E6}
       <a href="#servicos">Como funciona</a>
       <a href="#contato">Contato</a>
     </nav>
+    <a class="acesso" href="#" id="abrir-acesso" title="Mudar o cardápio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <span>Mudar o cardápio</span>
+    </a>
     <a class="ico" href="https://www.instagram.com/restaurantecolletto/" target="_blank" rel="noopener" aria-label="Instagram do Restaurante Colleto">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>
     </a>
@@ -626,10 +658,106 @@ function iniciarPratinho(pratos){
   }, 4200);
 }
 
+/* ---------- área da equipe: mudar o cardápio ---------- */
+const SENHA_HASH = 2085707269;      // senha da equipe (guardada como hash)
+const PLANILHA_URL = "https://docs.google.com/spreadsheets/d/19dzY6J8gxyq9s_LCBT51Njy0vuK7E--g5X-qwbuNBnc";
+function hashSenha(s){ let x = 5381; for(let i = 0; i < s.length; i++){ x = ((x * 33) ^ s.charCodeAt(i)) >>> 0; } return x; }
+
+function configurarAcesso(){
+  const modal = el("modal-acesso"), painel = el("painel-cardapio");
+  const abrir = el("abrir-acesso"), input = el("senha-acesso"), erro = el("erro-acesso");
+  if(!modal || !abrir) return;
+
+  abrir.addEventListener("click", (e) => {
+    e.preventDefault();
+    modal.classList.add("aberto");
+    erro.style.display = "none";
+    input.value = "";
+    setTimeout(() => input.focus(), 60);
+  });
+  el("fechar-acesso").addEventListener("click", () => modal.classList.remove("aberto"));
+  modal.addEventListener("click", (e) => { if(e.target === modal) modal.classList.remove("aberto"); });
+
+  el("form-acesso").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if(hashSenha(input.value.trim()) !== SENHA_HASH){
+      erro.style.display = "block";
+      input.value = "";
+      input.focus();
+      return;
+    }
+    modal.classList.remove("aberto");
+    painel.classList.add("aberto");
+    const f = el("planilha-iframe");
+    if(!f.src) f.src = PLANILHA_URL + "/edit?embedded=true&rm=minimal";
+    el("abrir-planilha").href = PLANILHA_URL + "/edit";
+  });
+
+  el("fechar-painel").addEventListener("click", () => painel.classList.remove("aberto"));
+
+  el("atualizar-site").addEventListener("click", async () => {
+    const ok = el("ok-atualizado");
+    const botao = el("atualizar-site");
+    botao.disabled = true;
+    botao.textContent = "Atualizando…";
+    try{
+      const r = await fetch(PLANILHA_URL.replace("/d/", "/d/") + "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(CONFIG.aba) + "&_=" + Date.now(), {cache:"no-store"});
+      if(!r.ok) throw new Error("falha");
+      const dados = csvToCardapio(await r.text());
+      renderCardapio(dados);
+      ok.classList.add("mostra");
+      setTimeout(() => ok.classList.remove("mostra"), 4000);
+    }catch(err){
+      alert("Não consegui ler a planilha agora. Confira se ela está publicada como leitura e tente de novo.");
+    }finally{
+      botao.disabled = false;
+      botao.textContent = "Atualizar o cardápio do site";
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if(e.key === "Escape"){
+      modal.classList.remove("aberto");
+      painel.classList.remove("aberto");
+    }
+  });
+}
+
 /* ---------- início ---------- */
 document.addEventListener("DOMContentLoaded", () => {
+  configurarAcesso();
   carregarCardapio().then(renderCardapio).catch(() => renderCardapio(CARDAPIO_PADRAO));
 });
 </script>
+<div class="modal" id="modal-acesso" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+  <div class="modal-caixa">
+    <h2 id="modal-titulo">Mudar o cardápio</h2>
+    <p>Área da equipe do Colleto. Digite a senha para abrir o cardápio.</p>
+    <form id="form-acesso">
+      <label for="senha-acesso" style="font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Senha</label>
+      <input id="senha-acesso" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+      <p class="erro" id="erro-acesso">Senha incorreta. Tente de novo.</p>
+      <div class="linha">
+        <button class="btn btn-gold" type="submit">Entrar</button>
+        <button class="btn btn-ghost" type="button" id="fechar-acesso">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="painel" id="painel-cardapio" role="dialog" aria-modal="true" aria-label="Editar o cardápio">
+  <div class="painel-topo">
+    <h2>Cardápio do dia</h2>
+    <p>Altere as linhas na planilha abaixo e depois toque em “Atualizar o cardápio do site” — a mudança aparece para todo mundo que abrir o site. Se a planilha aparecer só para leitura, use o botão “Abrir no Google Planilhas”.</p>
+  </div>
+  <iframe id="planilha-iframe" title="Planilha do cardápio" loading="lazy"></iframe>
+  <div class="painel-rodape">
+    <button class="btn btn-gold" type="button" id="atualizar-site">Atualizar o cardápio do site</button>
+    <a class="btn btn-fechar" id="abrir-planilha" href="#" target="_blank" rel="noopener">Abrir no Google Planilhas</a>
+    <button class="btn btn-fechar" type="button" id="fechar-painel">Fechar</button>
+    <span class="ok" id="ok-atualizado">Cardápio atualizado.</span>
+  </div>
+</div>
+
 </body>
 </html>
