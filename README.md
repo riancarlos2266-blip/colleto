@@ -22,9 +22,10 @@ O jeito rápido é pela planilha do Google:
    - `destaque`: `sim` para aparecer na lista de destaques do dia.
 3. Salve. Abra o site e atualize a página — o cardápio já aparece novo.
 
-Para ligar a planilha no site: pegue o ID dela (o trecho entre `/d/` e `/edit`
-na URL) e coloque em `CONFIG.sheetId`, no fim do `index.html`. A planilha
-precisa estar compartilhada como “qualquer pessoa com o link pode ver”.
+Planilha do cardápio: https://docs.google.com/spreadsheets/d/19dzY6J8gxyq9s_LCBT51Njy0vuK7E--g5X-qwbuNBnc/edit
+O ID dela já está em `CONFIG.sheetId`, no fim do `index.html`. A planilha está
+compartilhada como “qualquer pessoa com o link pode ver” — se mudar isso, a
+leitura pelo site para e ele volta para o `cardapio.json`.
 
 Sem planilha ligada, o site lê o `cardapio.json` deste repositório.
 

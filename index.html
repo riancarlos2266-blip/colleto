@@ -414,7 +414,7 @@ const CONFIG = {
   whatsapp: "5517996492106",
   // Cole aqui o ID da planilha do Google (o trecho entre /d/ e /edit da URL).
   // Vazio = o cardápio vem do arquivo cardapio.json deste site.
-  sheetId: "",
+  sheetId: "19dzY6J8gxyq9s_LCBT51Njy0vuK7E--g5X-qwbuNBnc",
   aba: "Cardapio"
 };
 
@@ -471,8 +471,28 @@ function esc(s){
 }
 
 /* ---------- cardápio ---------- */
+function parseCSV(texto){
+  const linhas = [];
+  let campo = "", linha = [], aspas = false;
+  for(let i = 0; i < texto.length; i++){
+    const ch = texto[i];
+    if(aspas){
+      if(ch === '"'){
+        if(texto[i+1] === '"'){ campo += '"'; i++; }
+        else aspas = false;
+      } else campo += ch;
+    } else if(ch === '"') aspas = true;
+    else if(ch === ","){ linha.push(campo); campo = ""; }
+    else if(ch === "\n"){ linha.push(campo); linhas.push(linha); linha = []; campo = ""; }
+    else if(ch !== "\r") campo += ch;
+  }
+  linha.push(campo);
+  if(linha.length > 1 || linha[0].trim()) linhas.push(linha);
+  return linhas.map(l => l.map(c => c.trim()));
+}
+
 function csvToCardapio(texto){
-  const linhas = texto.trim().split(/\r?\n/).map(l => l.split(",").map(c => c.replace(/^"|"$/g,"").trim()));
+  const linhas = parseCSV(texto.replace(/^\uFEFF/, ""));
   const cab = linhas.shift().map(h => h.toLowerCase());
   const iSec = cab.findIndex(h => h.includes("secao") || h.includes("seção"));
   const iItem = cab.findIndex(h => h.includes("item") || h.includes("prato"));
